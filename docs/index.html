@@ -77,7 +77,7 @@ button:active { transform: scale(.99); }
   <div class="panel">
     <h3>1. معلومات السيارة</h3>
     <label for="brand">اختر الشركة المصنعة</label>
-    <select id="brand">
+    <select id="brand" onchange="handleBrandChange()">
       <option value="">-- اختر العلامة التجارية --</option>
       <option value="Renault">Renault</option>
       <option value="Peugeot">Peugeot</option>
@@ -93,7 +93,7 @@ button:active { transform: scale(.99); }
     </select>
 
     <label for="engine">نوع المحرك (اختياري — Peugeot)</label>
-    <select id="engine" disabled>
+    <select id="engine" disabled onchange="showEngineInfo()">
       <option value="">-- اختر المحرك بعد اختيار Peugeot --</option>
     </select>
     <div id="engineInfo" class="info" style="margin-top:12px; padding:12px; background:#243442; border-radius:8px;">اختر 1.6 HDi (DV6) لعرض بطاقة المحرك التقنية.</div>
@@ -442,6 +442,22 @@ const peugeotFaults = {
     checks: "افحص تسرب الهواء، Fuel trims، ضغط الوقود، بيانات Lambda وDébitmètre، ثم اختبر الحاقنات.",
     solutions: "أصلح التسرب أو خلل التغذية/القياس بعد تحديد السبب؛ لا تغيّر الحساسات بالتخمين.",
     applicability: "رمز OBD عام يمكن أن يظهر في محركات Essence مثل TU وEP وغيرها."
+  },
+  "P2002": {
+    name: "كفاءة مرشح الجسيمات أقل من الحد المطلوب",
+    french: "Efficacité du filtre à particules (FAP/DPF) sous le seuil",
+    causes: "تلف أو تشقق FAP، تسرب في échappement، خلل في capteur de pression différentielle أو الأنابيب، أو مشكلة في régénération.",
+    checks: "تأكد أولاً من وجود FAP، ثم افحص pression différentielle والأنابيب ودرجات الحرارة والتسربات وبيانات régénération.",
+    solutions: "عالج سبب القياس أو التسرب؛ لا تستبدل FAP ولا تنفذ régénération قسرية قبل التأكد من شروط السلامة.",
+    applicability: "رمز OBD عام؛ التفسير وخطوات الإصلاح يعتمدان على تجهيز السيارة ونظام antipollution."
+  },
+  "P2463": {
+    name: "تراكم السخام في مرشح الجسيمات",
+    french: "Accumulation de suie dans le filtre à particules",
+    causes: "انسداد FAP، تكرار الرحلات القصيرة، فشل régénération، خلل EGR أو capteurs de pression/température.",
+    checks: "اقرأ masse de suie calculée، pression différentielle، مسافة آخر régénération، وافحص capteurs والأنابيب قبل أي régénération.",
+    solutions: "حدد سبب تراكم السخام أولاً؛ اتبع إجراء المصنع، ولا تنفذ régénération قسرية إذا كان المرشح محملاً فوق الحد المسموح.",
+    applicability: "رمز OBD عام في بعض محركات Diesel المزودة بـ FAP/DPF."
   }
 };
 
@@ -511,11 +527,11 @@ function updateEngineOptions() {
 }
 
 
-engineSelect.addEventListener("change", showEngineInfo);
-
-brandSelect.addEventListener("change", function () {
+function handleBrandChange() {
+  const selectedBrand = document.getElementById("brand").value;
+  const modelSelect = document.getElementById("model");
   updateEngineOptions();
-  const models = carModels[this.value] || [];
+  const models = carModels[selectedBrand] || [];
   modelSelect.innerHTML = '<option value="">-- اختر الطراز --</option>';
   models.forEach(function (model) {
     const option = document.createElement("option");
@@ -524,7 +540,12 @@ brandSelect.addEventListener("change", function () {
     modelSelect.appendChild(option);
   });
   modelSelect.disabled = models.length === 0;
-});
+  modelSelect.value = "";
+  const engineSelect = document.getElementById("engine");
+  if (selectedBrand !== "Peugeot") {
+    engineSelect.value = "";
+  }
+}
 
 function searchCode() {
   const code = document.getElementById("code").value.trim().toUpperCase();
