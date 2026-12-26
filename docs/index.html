@@ -1,21 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AutoDiag Arabic</title>
+
 <style>
 body {
   font-family: Arial, sans-serif;
   background: #101820;
   color: white;
   margin: 0;
-  padding: 25px;
+  padding: 20px;
   text-align: center;
 }
 .container {
-  max-width: 600px;
-  margin: 50px auto;
+  max-width: 650px;
+  margin: 35px auto;
 }
 h1 { color: #ff9d43; }
 input {
@@ -42,57 +44,202 @@ button {
   border-radius: 10px;
   margin-top: 20px;
   text-align: right;
-  line-height: 1.8;
+  line-height: 1.9;
+}
+.section {
+  border-bottom: 1px solid #526575;
+  padding: 8px 0;
+}
+.note {
+  color: #ffc27f;
+  font-size: 13px;
 }
 </style>
 </head>
+
 <body>
 <div class="container">
-  <h1>AutoDiag Arabic 🚗</h1>
-  <p>منصة تشخيص أعطال السيارات</p>
-  <p>أدخل رمز العطل OBD-II</p>
 
-  <input id="code" placeholder="مثال: P0301">
-  <br>
-  <button onclick="searchCode()">تشخيص العطل</button>
+<h1>AutoDiag Arabic 🚗</h1>
+<p>منصة تشخيص أعطال السيارات</p>
+<p>أدخل رمز العطل OBD-II</p>
 
-  <div id="result">
-    مرحباً بك! أدخل رمز العطل للبحث.
-  </div>
+<input id="code" placeholder="مثال: P0301"
+onkeydown="if(event.key==='Enter') searchCode()">
+
+<br>
+<button onclick="searchCode()">تشخيص العطل</button>
+
+<div id="result">
+مرحباً بك! أدخل رمز العطل للبحث.
+</div>
+
 </div>
 
 <script>
+
 const faults = {
-  "P0301": {
-    name: "خلل احتراق الأسطوانة الأولى",
-    french: "Raté d'allumage cylindre 1",
-    causes: "شمعة الإشعال، ملف الإشعال، الحاقن أو ضعف الضغط.",
-  },
-  "P0171": {
-    name: "خليط الوقود فقير جداً",
-    french: "Mélange trop pauvre",
-    causes: "تسرب هواء، ضغط وقود منخفض أو خلل في حساس الهواء."
-  }
+
+"P0301": {
+name: "خلل احتراق الأسطوانة الأولى",
+french: "Ratés de combustion - Cylindre 1",
+meaning: "وحدة التحكم ECU اكتشفت خللاً في عملية الاحتراق داخل الأسطوانة رقم 1.",
+causes: [
+"شمعة الإشعال (Bougie) تالفة.",
+"ملف الإشعال (Bobine) معطوب.",
+"حاقن الوقود (Injecteur) مسدود أو معطوب.",
+"تسرب هواء في مجمع السحب.",
+"ضعف الضغط داخل الأسطوانة (Compression)."
+],
+symptoms: [
+"اهتزاز المحرك (Vibrations moteur).",
+"عدم استقرار سرعة الخمول (Ralenti instable).",
+"ضعف قوة المحرك.",
+"زيادة استهلاك الوقود."
+],
+checks: [
+"فحص شمعة الإشعال.",
+"فحص ملف الإشعال وتغذيته الكهربائية.",
+"فحص نبض الحاقن.",
+"قياس ضغط الأسطوانة."
+],
+solutions: [
+"استبدال شمعة الإشعال إذا كانت تالفة.",
+"إصلاح أو استبدال ملف الإشعال.",
+"تنظيف أو استبدال الحاقن عند ثبوت عطله.",
+"معالجة تسرب الهواء أو مشكلة الضغط."
+]
+},
+
+"P0171": {
+name: "خليط الوقود والهواء فقير جداً",
+french: "Mélange trop pauvre - Banc 1",
+meaning: "كمية الهواء أكبر من الوقود المطلوب، أو أن وحدة التحكم ECU اكتشفت نقصاً في الوقود بالنسبة للهواء.",
+causes: [
+"تسرب الهواء (Prise d'air).",
+"ضغط الوقود منخفض (Pression carburant).",
+"انسداد فلتر الوقود.",
+"خلل حساس تدفق الهواء (Débitmètre MAF).",
+"تسرب في أنبوب السحب."
+],
+symptoms: [
+"تذبذب سرعة الخمول.",
+"ضعف التسارع.",
+"صعوبة تشغيل المحرك.",
+"زيادة حرارة المحرك في بعض الحالات."
+],
+checks: [
+"فحص أنابيب السحب بحثاً عن تسرب الهواء.",
+"فحص ضغط الوقود.",
+"مراقبة بيانات حساس MAF.",
+"فحص تصحيحات الوقود (Fuel Trims)."
+],
+solutions: [
+"إصلاح تسرب الهواء.",
+"فحص واستبدال فلتر الوقود عند الحاجة.",
+"فحص ضغط الوقود والمضخة.",
+"تنظيف أو استبدال حساس MAF بعد التأكد من عطله."
+]
+},
+
+"P0420": {
+name: "انخفاض كفاءة المحفّز الحفاز",
+french: "Efficacité du système catalytique inférieure au seuil - Banc 1",
+meaning: "وحدة التحكم ECU اكتشفت أن كفاءة المحفّز الحفاز (Catalyseur) أقل من الحد المحدد.",
+causes: [
+"تلف المحفّز الحفاز (Catalyseur).",
+"خلل حساس الأكسجين الأمامي أو الخلفي (Sonde Lambda).",
+"تسرب غازات العادم.",
+"احتراق غير سليم للمحرك.",
+"استهلاك الزيت أو دخول الوقود غير المحترق إلى العادم."
+],
+symptoms: [
+"إضاءة مصباح فحص المحرك (Check Engine).",
+"زيادة الانبعاثات الملوثة.",
+"رائحة غير طبيعية من العادم.",
+"ضعف أداء المحرك في بعض الحالات."
+],
+checks: [
+"قراءة بيانات حساسي الأكسجين.",
+"فحص تسربات نظام العادم.",
+"فحص وجود رموز أعطال أخرى.",
+"مراقبة درجة حرارة المحفّز الحفاز وكفاءته وفق مواصفات السيارة."
+],
+solutions: [
+"إصلاح تسرب العادم.",
+"معالجة مشاكل الاحتراق إن وجدت.",
+"استبدال حساس الأكسجين إذا ثبت عطله.",
+"استبدال المحفّز الحفاز إذا تأكد تلفه."
+]
+}
+
 };
 
 function searchCode() {
-  const code = document.getElementById("code")
-    .value.trim().toUpperCase();
 
-  const fault = faults[code];
-  const result = document.getElementById("result");
+const code = document.getElementById("code")
+.value.trim().toUpperCase();
 
-  if (fault) {
-    result.innerHTML = `
-      <h3>${code}</h3>
-      <p><b>العربية:</b> ${fault.name}</p>
-      <p><b>Français:</b> ${fault.french}</p>
-      <p><b>الأسباب المحتملة:</b> ${fault.causes}</p>
-    `;
-  } else {
-    result.textContent = "لم نعثر على هذا الرمز في قاعدة البيانات الحالية.";
-  }
+const result = document.getElementById("result");
+
+if (!code) {
+result.textContent = "يرجى إدخال رمز العطل أولاً.";
+return;
 }
+
+const fault = faults[code];
+
+if (!fault) {
+result.textContent =
+"لم نعثر على هذا الرمز في قاعدة البيانات الحالية: " + code;
+return;
+}
+
+function makeList(items) {
+return "<ul>" + items.map(item =>
+"<li>" + item + "</li>"
+).join("") + "</ul>";
+}
+
+result.innerHTML = `
+<h2>${code}</h2>
+
+<div class="section">
+<h3>🔧 معنى العطل</h3>
+<p>${fault.name}</p>
+<p><b>Français:</b> ${fault.french}</p>
+<p>${fault.meaning}</p>
+</div>
+
+<div class="section">
+<h3>⚠️ الأسباب المحتملة</h3>
+${makeList(fault.causes)}
+</div>
+
+<div class="section">
+<h3>🚗 الأعراض</h3>
+${makeList(fault.symptoms)}
+</div>
+
+<div class="section">
+<h3>🔍 خطوات الفحص</h3>
+${makeList(fault.checks)}
+</div>
+
+<div class="section">
+<h3>🛠️ الحلول المقترحة</h3>
+${makeList(fault.solutions)}
+</div>
+
+<p class="note">
+ملاحظة: هذه احتمالات تشخيصية عامة.
+يجب إجراء الفحوصات قبل استبدال أي قطعة.
+تختلف إجراءات التشخيص حسب نوع السيارة والمحرك.
+</p>
+`;
+
+}
+
 </script>
 </body>
 </html>
