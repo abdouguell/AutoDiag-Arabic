@@ -446,7 +446,7 @@ const peugeotFaults = {
 
 const peugeotEngines = [
   "1.4 HDi (DV4)",
-  "1.6 HDi (DV6)",
+  "1.6 HDi (DV6)",\n  "1.6 HDi (DV6) — نسخة/كود غير محدد",
   "2.0 HDi (DW10)",
   "2.2 HDi (DW12)",
   "1.5 BlueHDi (DV5)",
@@ -458,7 +458,38 @@ const peugeotEngines = [
   "1.6 VTi / THP EP6"
 ];
 
-const brandSelect = document.getElementById("brand");
+
+const dv6TechnicalInfo = {
+  "1.6 HDi (DV6)": {
+    title: "عائلة محركات 1.6 HDi — DV6",
+    variants: "توجد نسخ متعددة مثل DV6ATED4 وDV6TED4 وDV6C وDV6DTED؛ يجب اعتماد كود المحرك الكامل من بطاقة التعريف أو رقم VIN.",
+    systems: "حقن مباشر Common Rail، Turbo حسب النسخة، EGR، وبعض التجهيزات مزودة بمرشح جسيمات FAP/DPF.",
+    checks: "ابدأ بفحص filtre à gasoil ودائرة التغذية، ثم ضغط Rail المطلوب/الفعلي، اختبار عودة Injecteurs، تسربات السحب والشحن، EGR، وحالة FAP إذا كان موجوداً.",
+    warning: "لا تعمم نوع Injecteurs أو ضغط Rail أو إجراء توقيت التوزيع على جميع DV6؛ تختلف المكونات حسب سنة الصنع وكود المحرك ورقم ECU."
+  }
+};
+function showEngineInfo() {
+  const box = document.getElementById("engineInfo");
+  if (!box) return;
+  const info = engineSelect.value.includes("1.6 HDi (DV6)") ? dv6TechnicalInfo["1.6 HDi (DV6)"] : null;
+  if (!info) {
+    box.textContent = "اختر 1.6 HDi (DV6) لعرض بطاقة المحرك التقنية.";
+    return;
+  }
+  box.innerHTML = "";
+  const heading = document.createElement("strong");
+  heading.textContent = info.title;
+  box.appendChild(heading);
+  [["النسخ", info.variants], ["الأنظمة", info.systems], ["خطة الفحص الأولية", info.checks], ["تنبيه تقني", info.warning]].forEach(function (item) {
+    const p = document.createElement("p");
+    const b = document.createElement("strong");
+    b.textContent = item[0] + ": ";
+    p.appendChild(b);
+    p.appendChild(document.createTextNode(item[1]));
+    box.appendChild(p);
+  });
+}
+\nconst brandSelect = document.getElementById("brand");
 const modelSelect = document.getElementById("model");
 const engineSelect = document.getElementById("engine");
 
