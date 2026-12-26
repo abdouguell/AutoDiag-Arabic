@@ -476,21 +476,28 @@ const peugeotEngines = [
 ];
 
 
-const dv6TechnicalInfo = {
+const engineTechnicalInfo = {
   "1.6 HDi (DV6)": {
     title: "عائلة محركات 1.6 HDi — DV6",
     variants: "توجد نسخ متعددة مثل DV6ATED4 وDV6TED4 وDV6C وDV6DTED؛ يجب اعتماد كود المحرك الكامل من بطاقة التعريف أو رقم VIN.",
     systems: "حقن مباشر Common Rail، Turbo حسب النسخة، EGR، وبعض التجهيزات مزودة بمرشح جسيمات FAP/DPF.",
     checks: "ابدأ بفحص filtre à gasoil ودائرة التغذية، ثم ضغط Rail المطلوب/الفعلي، اختبار عودة Injecteurs، تسربات السحب والشحن، EGR، وحالة FAP إذا كان موجوداً.",
     warning: "لا تعمم نوع Injecteurs أو ضغط Rail أو إجراء توقيت التوزيع على جميع DV6؛ تختلف المكونات حسب سنة الصنع وكود المحرك ورقم ECU."
+  },
+  "2.0 HDi (DW10)": {
+    title: "عائلة محركات 2.0 HDi — DW10",
+    variants: "تشمل أجيالاً ونسخاً متعددة مثل DW10ATED وDW10BTED4 وDW10CTED4 وDW10F؛ هذه أمثلة وليست قائمة شاملة. حدّد الكود الكامل عبر VIN أو وسم المحرك.",
+    systems: "حقن مباشر Diesel Common Rail؛ تختلف مضخة الضغط العالي وInjecteurs وTurbo بين الأجيال. قد يتوفر EGR وFAP/DPF حسب السيارة والسنة والسوق.",
+    checks: "ابدأ بفحص filtre à gasoil والتغذية ودخول الهواء، ثم قارن Pression rail consigne/mesurée أثناء démarrage والتسارع. افحص Test de retour injecteurs، Débitmètre، ضغط Turbo والتسربات، EGR، وفرق ضغط FAP عند وجوده.",
+    warning: "لا تعتمد قيماً ثابتة لضغط Rail أو نوع Injecteurs أو إجراء Courroie de distribution دون معرفة كود DW10 الكامل ورقم ECU ومرجع السيارة. لا تنفذ régénération قسرية قبل التحقق من حالة FAP وشروط السلامة."
   }
 };
 function showEngineInfo() {
   const box = document.getElementById("engineInfo");
   if (!box) return;
-  const info = engineSelect.value.includes("1.6 HDi (DV6)") ? dv6TechnicalInfo["1.6 HDi (DV6)"] : null;
+  const info = engineTechnicalInfo[engineSelect.value];
   if (!info) {
-    box.textContent = "اختر 1.6 HDi (DV6) لعرض بطاقة المحرك التقنية.";
+    box.textContent = "اختر محرك 1.6 HDi (DV6) أو 2.0 HDi (DW10) لعرض البطاقة التقنية.";
     return;
   }
   box.innerHTML = "";
