@@ -3,96 +3,259 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="منصة AutoDiag Arabic للمساعدة في تشخيص أعطال السيارات بالعربية والفرنسية">
 <title>AutoDiag Arabic</title>
 <style>
+* { box-sizing: border-box; }
 body {
   font-family: Arial, sans-serif;
   background: #101820;
-  color: white;
+  color: #fff;
   margin: 0;
-  padding: 25px;
+  padding: 18px;
   text-align: center;
 }
-.container {
-  max-width: 600px;
-  margin: 50px auto;
+.container { max-width: 680px; margin: 25px auto; }
+h1 { color: #ff9d43; margin-bottom: 8px; }
+.subtitle { color: #c5d0d8; }
+.panel {
+  background: #1b2a36;
+  border: 1px solid #344957;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 18px;
+  text-align: right;
 }
-h1 { color: #ff9d43; }
-input {
-  width: 85%;
-  padding: 15px;
+label { display: block; margin: 14px 0 7px; font-weight: bold; }
+select, input {
+  width: 100%;
+  padding: 13px;
   border-radius: 8px;
-  border: none;
-  font-size: 17px;
-  direction: ltr;
-  text-align: center;
+  border: 1px solid #526675;
+  font-size: 16px;
+  background: #fff;
+  color: #17232c;
 }
+input#code { direction: ltr; text-align: center; text-transform: uppercase; }
 button {
-  padding: 13px 25px;
-  margin: 12px;
+  width: 100%;
+  padding: 14px;
+  margin-top: 16px;
   background: #ff9d43;
+  color: #17232c;
   border: none;
   border-radius: 8px;
   font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
 }
+button:active { transform: scale(.99); }
 #result {
   background: #243442;
-  padding: 20px;
+  padding: 18px;
   border-radius: 10px;
-  margin-top: 20px;
+  margin-top: 18px;
   text-align: right;
-  line-height: 1.8;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+#result h3 { color: #ffb36f; direction: ltr; text-align: left; }
+.info { color: #c5d0d8; font-size: 13px; line-height: 1.7; }
+.footer { color: #9eabb5; font-size: 12px; margin: 22px 0; }
+@media (max-width: 480px) {
+  body { padding: 12px; }
+  .container { margin-top: 12px; }
+  .panel { padding: 14px; }
 }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>AutoDiag Arabic 🚗</h1>
-  <p>منصة تشخيص أعطال السيارات</p>
-  <p>أدخل رمز العطل OBD-II</p>
+  <p class="subtitle">منصة المساعدة في تشخيص أعطال السيارات</p>
 
-  <input id="code" placeholder="مثال: P0301">
-  <br>
-  <button onclick="searchCode()">تشخيص العطل</button>
+  <div class="panel">
+    <h3>1. معلومات السيارة</h3>
+    <label for="brand">اختر الشركة المصنعة</label>
+    <select id="brand">
+      <option value="">-- اختر العلامة التجارية --</option>
+      <option value="Renault">Renault</option>
+      <option value="Peugeot">Peugeot</option>
+      <option value="Volkswagen">Volkswagen</option>
+      <option value="Audi">Audi</option>
+      <option value="BMW">BMW</option>
+      <option value="Range Rover">Range Rover / Land Rover</option>
+    </select>
 
-  <div id="result">
-    مرحباً بك! أدخل رمز العطل للبحث.
+    <label for="model">اختر طراز السيارة</label>
+    <select id="model" disabled>
+      <option value="">-- اختر الشركة أولاً --</option>
+    </select>
+
+    <label for="year">سنة الصنع (اختياري)</label>
+    <input id="year" type="number" min="1980" max="2035" placeholder="مثال: 2014">
   </div>
+
+  <div class="panel">
+    <h3>2. تشخيص رمز العطل</h3>
+    <label for="code">أدخل رمز العطل OBD-II</label>
+    <input id="code" placeholder="مثال: P0301" maxlength="5" autocomplete="off">
+    <button onclick="searchCode()">تشخيص العطل</button>
+    <div id="result" aria-live="polite">
+      اختر السيارة ثم أدخل رمز العطل لعرض المعلومات.
+    </div>
+  </div>
+
+  <p class="info">قاعدة البيانات الحالية أولية. رموز OBD-II العامة قد تظهر في عدة علامات، أما الرموز الخاصة بالشركة فتحتاج إلى بيانات المصنع ورقم المحرك ونظام ECU.</p>
+  <p class="footer">AutoDiag Arabic — مشروع مفتوح المصدر للتعلم وتطوير قاعدة بيانات تشخيص السيارات.</p>
 </div>
 
 <script>
+const carModels = {
+  "Renault": ["Clio", "Symbol", "Megane", "Kangoo", "Scenic", "Laguna", "Fluence", "Duster"],
+  "Peugeot": ["206", "207", "208", "301", "307", "308", "407", "Partner", "Bipper", "Expert"],
+  "Volkswagen": ["Polo", "Golf", "Passat", "Jetta", "Caddy", "Touran", "Tiguan", "Transporter"],
+  "Audi": ["A1", "A3", "A4", "A5", "A6", "A8", "Q3", "Q5", "Q7"],
+  "BMW": ["Série 1", "Série 2", "Série 3", "Série 4", "Série 5", "Série 7", "X1", "X3", "X5"],
+  "Range Rover": ["Range Rover", "Range Rover Sport", "Range Rover Evoque", "Range Rover Velar", "Discovery", "Discovery Sport", "Defender"]
+};
+
 const faults = {
+  "P0300": {
+    name: "تقطّع أو اختلال عشوائي في الاحتراق",
+    french: "Ratés d'allumage aléatoires / multiples",
+    causes: "شمعات الإشعال (Bougies), ملفات الإشعال (Bobines), ضغط الوقود (Pression carburant), تسرب هواء أو ضعف الضغط داخل الأسطوانات.",
+    checks: "افحص عدادات التقطّع (Compteurs de ratés), شمعات الإشعال، الملفات، الحاقنات (Injecteurs) ثم الضغط (Compression)."
+  },
   "P0301": {
     name: "خلل احتراق الأسطوانة الأولى",
     french: "Raté d'allumage cylindre 1",
+    causes: "شمعة الإشعال (Bougie), ملف الإشعال (Bobine), الحاقن (Injecteur) أو ضعف الضغط (Compression).",
+    checks: "افحص الشرارة، بدّل مكان الملف والشمعة عند الحاجة، تحقق من نبض الحاقن ثم قِس الضغط."
+  },
+  "P0302": {
+    name: "خلل احتراق الأسطوانة الثانية",
+    french: "Raté d'allumage cylindre 2",
     causes: "شمعة الإشعال، ملف الإشعال، الحاقن أو ضعف الضغط.",
+    checks: "افحص الشرارة والملف والشمعة والحاقن، ثم قِس الضغط."
+  },
+  "P0303": {
+    name: "خلل احتراق الأسطوانة الثالثة",
+    french: "Raté d'allumage cylindre 3",
+    causes: "شمعة الإشعال، ملف الإشعال، الحاقن أو ضعف الضغط.",
+    checks: "افحص الشرارة والملف والشمعة والحاقن، ثم قِس الضغط."
+  },
+  "P0304": {
+    name: "خلل احتراق الأسطوانة الرابعة",
+    french: "Raté d'allumage cylindre 4",
+    causes: "شمعة الإشعال، ملف الإشعال، الحاقن أو ضعف الضغط.",
+    checks: "افحص الشرارة والملف والشمعة والحاقن، ثم قِس الضغط."
   },
   "P0171": {
-    name: "خليط الوقود فقير جداً",
-    french: "Mélange trop pauvre",
-    causes: "تسرب هواء، ضغط وقود منخفض أو خلل في حساس الهواء."
+    name: "خليط الوقود والهواء فقير جداً",
+    french: "Mélange trop pauvre (Bank 1)",
+    causes: "تسرب هواء (Prise d'air), ضغط وقود منخفض، حساس تدفق الهواء (Débitmètre) أو تسرب في نظام السحب.",
+    checks: "افحص خراطيم السحب، ضغط الوقود، قراءات Débitmètre وتصحيحات الوقود (Fuel trims)."
+  },
+  "P0420": {
+    name: "كفاءة المحول الحفاز أقل من الحد المطلوب",
+    french: "Efficacité du catalyseur en dessous du seuil (Bank 1)",
+    causes: "تلف المحول الحفاز (Catalyseur), تسرب العادم، خلل حساس الأكسجين (Sonde Lambda) أو وجود اختلال احتراق.",
+    checks: "افحص التسربات وأكواد الاحتراق، ثم قارن إشارات حساسي الأكسجين قبل وبعد المحول."
+  },
+  "P0101": {
+    name: "إشارة حساس تدفق الهواء خارج النطاق المتوقع",
+    french: "Débitmètre d'air - plage / performance",
+    causes: "اتساخ أو تلف Débitmètre, تسرب هواء، فلتر هواء مسدود أو مشكلة في الأسلاك والموصلات.",
+    checks: "افحص فلتر الهواء والموصلات والتغذية الكهربائية، ثم راقب بيانات الحساس الحية."
+  },
+  "P0115": {
+    name: "خلل في دائرة حساس حرارة سائل التبريد",
+    french: "Circuit du capteur de température du liquide de refroidissement",
+    causes: "حساس حرارة المحرك (Sonde température), قطع أو تماس في الأسلاك أو خلل في الموصل.",
+    checks: "افحص الفيشة والأسلاك وقيمة المقاومة حسب درجة الحرارة ومخطط السيارة."
+  },
+  "P0335": {
+    name: "خلل في دائرة حساس موضع عمود المرفق",
+    french: "Circuit du capteur de position vilebrequin (PMH)",
+    causes: "حساس PMH, الأسلاك أو الموصل، فجوة الحساس أو مشكلة في عجلة الإشارة.",
+    checks: "افحص التغذية ونوع الإشارة والأسلاك، وراقب إشارة PMH بجهاز القياس المناسب."
+  },
+  "P0340": {
+    name: "خلل في دائرة حساس عمود الكامات",
+    french: "Circuit du capteur de position arbre à cames",
+    causes: "حساس AAC, الأسلاك والموصل أو مشكلة في التزامن الميكانيكي.",
+    checks: "افحص الموصل والأسلاك والإشارة، وتحقق من التزامن بين PMH وAAC."
   }
 };
 
-function searchCode() {
-  const code = document.getElementById("code")
-    .value.trim().toUpperCase();
+const brandSelect = document.getElementById("brand");
+const modelSelect = document.getElementById("model");
 
-  const fault = faults[code];
+brandSelect.addEventListener("change", function () {
+  const models = carModels[this.value] || [];
+  modelSelect.innerHTML = '<option value="">-- اختر الطراز --</option>';
+  models.forEach(function (model) {
+    const option = document.createElement("option");
+    option.value = model;
+    option.textContent = model;
+    modelSelect.appendChild(option);
+  });
+  modelSelect.disabled = models.length === 0;
+});
+
+function searchCode() {
+  const code = document.getElementById("code").value.trim().toUpperCase();
+  const brand = brandSelect.value;
+  const model = modelSelect.value;
+  const year = document.getElementById("year").value;
   const result = document.getElementById("result");
 
+  if (!brand || !model) {
+    result.textContent = "يرجى اختيار الشركة المصنعة وطراز السيارة أولاً.";
+    return;
+  }
+  if (!/^P[0-3][0-9A-F]{3}$/.test(code)) {
+    result.textContent = "يرجى إدخال رمز OBD-II صحيح، مثل P0301.";
+    return;
+  }
+
+  const fault = faults[code];
   if (fault) {
-    result.innerHTML = `
-      <h3>${code}</h3>
-      <p><b>العربية:</b> ${fault.name}</p>
-      <p><b>Français:</b> ${fault.french}</p>
-      <p><b>الأسباب المحتملة:</b> ${fault.causes}</p>
-    `;
+    result.innerHTML = "";
+    const title = document.createElement("h3");
+    title.textContent = code;
+    result.appendChild(title);
+
+    const vehicle = document.createElement("p");
+    vehicle.textContent = "السيارة: " + brand + " " + model + (year ? " (" + year + ")" : "");
+    result.appendChild(vehicle);
+
+    [
+      ["العربية", fault.name],
+      ["Français", fault.french],
+      ["الأسباب المحتملة", fault.causes],
+      ["خطوات الفحص الأولية", fault.checks]
+    ].forEach(function (item) {
+      const p = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = item[0] + ": ";
+      p.appendChild(strong);
+      p.appendChild(document.createTextNode(item[1]));
+      result.appendChild(p);
+    });
+    const note = document.createElement("p");
+    note.className = "info";
+    note.textContent = "ملاحظة: هذا شرح عام للرمز وليس حكماً نهائياً على القطعة المعطلة. يجب تأكيد التشخيص حسب المحرك وبيانات السيارة.";
+    result.appendChild(note);
   } else {
-    result.textContent = "لم نعثر على هذا الرمز في قاعدة البيانات الحالية.";
+    result.textContent = "لم نعثر على الرمز " + code + " في قاعدة البيانات الحالية. سنضيف المزيد من الرموز في التحديثات القادمة.";
   }
 }
+
+document.getElementById("code").addEventListener("keydown", function (event) {
+  if (event.key === "Enter") searchCode();
+});
 </script>
 </body>
 </html>
