@@ -92,6 +92,11 @@ button:active { transform: scale(.99); }
       <option value="">-- اختر الشركة أولاً --</option>
     </select>
 
+    <label for="engine">نوع المحرك (اختياري — Peugeot)</label>
+    <select id="engine" disabled>
+      <option value="">-- اختر المحرك بعد اختيار Peugeot --</option>
+    </select>
+
     <label for="year">سنة الصنع (اختياري)</label>
     <input id="year" type="number" min="1980" max="2035" placeholder="مثال: 2014">
   </div>
@@ -355,10 +360,127 @@ const renaultFaults = {
 
 };
 
+
+const peugeotFaults = {
+  "P0087": {
+    name: "ضغط الوقود في سكة Common Rail أقل من القيمة المطلوبة",
+    french: "Pression de rampe Common Rail trop faible",
+    causes: "فلتر الغازوال مسدود، دخول الهواء إلى دائرة الوقود، ضعف مضخة التغذية، تسرب داخلي في Injecteurs، أو خلل في Pompe haute pression أو Régulateur de pression.",
+    checks: "قارن Pression rail consigne و Pression rail mesurée أثناء démarrage والتسارع. افحص فلتر الغازوال ودائرة التغذية وعودة الحاقنات (Test de retour) وفق إجراء السلامة.",
+    solutions: "عالج انسداد الفلتر أو دخول الهواء أولاً، ثم اختبر Retour injecteurs ومضخة الضغط والمنظم قبل استبدال أي قطعة.",
+    applicability: "ينطبق كرمز OBD عام على عدة محركات HDi وBlueHDi؛ قيم الضغط وإجراءات الاختبار تختلف حسب Code moteur ونظام الحقن."
+  },
+  "P0101": {
+    name: "إشارة Débitmètre d'air خارج النطاق المتوقع",
+    french: "Débitmètre d'air - plage / performance",
+    causes: "اتساخ أو تلف Débitmètre، فلتر هواء مسدود، تسرب في Durite d'admission، خلل EGR أو مشكلة في الأسلاك.",
+    checks: "افحص فلتر الهواء والخراطيم والموصل والتغذية. قارن Débit d'air mesuré مع consigne وراقب تأثير EGR في البيانات الحية.",
+    solutions: "أصلح تسرب السحب أو خلل EGR أو الأسلاك؛ نظف أو استبدل Débitmètre فقط بعد تأكيد القياسات.",
+    applicability: "مهم في محركات HDi وBlueHDi، وقد يظهر أيضاً في محركات Essence."
+  },
+  "P0299": {
+    name: "ضغط الشحن Turbo أقل من المطلوب",
+    french: "Pression de suralimentation insuffisante - Turbo underboost",
+    causes: "تسرب Durite turbo أو intercooler، خلل électrovanne de commande، تسريب dépression، مشغل turbo، géométrie variable عالقة أو تلف turbo.",
+    checks: "قارن Pression turbo consigne وmesurée أثناء القيادة الآمنة. افحص الخراطيم والمشابك وIntercooler ودائرة dépression ومشغل turbo.",
+    solutions: "أصلح التسرب أو دائرة التحكم أولاً، وافحص حركة المشغل والتيربو قبل الحكم بتلف Turbo.",
+    applicability: "شائع في HDi وBlueHDi المزودة بالشحن التوربيني؛ طريقة التحكم تختلف حسب Code moteur."
+  },
+  "P0401": {
+    name: "تدفق إعادة تدوير غاز العادم EGR غير كافٍ",
+    french: "Débit insuffisant du système EGR",
+    causes: "صمام EGR عالق أو متسخ، مجاري EGR مسدودة بالكربون، خلل commande EGR أو قراءة غير صحيحة من Débitmètre.",
+    checks: "راقب EGR consigne/position réelle وDébit d'air، وافحص الصمام والمجاري والموصلات حسب تعليمات المحرك.",
+    solutions: "نظف أو أصلح مجاري EGR أو دائرة التحكم؛ استبدل الصمام بعد تأكيد تعطله.",
+    applicability: "يستخدم في عدة أجيال HDi وBlueHDi، ولا يحدد وحده أن صمام EGR تالف."
+  },
+  "P1351": {
+    name: "خلل في دائرة نظام التسخين المسبق",
+    french: "Relais de préchauffage commandé - circuit des bougies",
+    causes: "Bougies de préchauffage، Boîtier/relais de préchauffage، فيوز التغذية، أسلاك أو موصلات متضررة.",
+    checks: "تحقق من وصف العطل في جهاز التشخيص، ثم افحص الفيوز والتغذية والكتلة ووحدة التسخين، واختبر كل شمعة وفق مواصفات المحرك.",
+    solutions: "أصلح التغذية أو الأسلاك أو استبدل الشمعة/الوحدة التي أثبت الاختبار تعطلها. لا تستبدل جميع الشمعات اعتماداً على الرمز وحده.",
+    applicability: "رمز معروف في عدد من تطبيقات PSA diesel، لكن وصفه التفصيلي وشروط تسجيله يعتمدان على ECU وCode moteur."
+  },
+  "P20E8": {
+    name: "ضغط سائل AdBlue في نظام SCR منخفض",
+    french: "Pression de réducteur (AdBlue) trop faible",
+    causes: "مستوى أو جودة AdBlue غير مناسبة، تسرب أو تبلور في الدائرة، مضخة/وحدة réservoir، حساس الضغط أو انسداد خط التغذية.",
+    checks: "اقرأ الأعطال المصاحبة وبيانات ضغط AdBlue المطلوبة والفعلية بجهاز متوافق مع PSA. افحص التسرب والتبلور والموصلات وفق إجراء المصنع.",
+    solutions: "عالج التسرب أو الانسداد أو خلل وحدة الضخ بعد الاختبار. لا تفتح دائرة AdBlue وهي مضغوطة ولا تضف مواد غير معتمدة.",
+    applicability: "خاص بأنظمة SCR في بعض محركات BlueHDi؛ لا ينطبق على HDi غير المزودة بنظام SCR."
+  },
+  "P20EE": {
+    name: "كفاءة محفز SCR أقل من الحد المطلوب",
+    french: "Efficacité du catalyseur SCR en dessous du seuil",
+    causes: "خلل في نظام AdBlue/SCR، جودة أو جرعة AdBlue، تسرب عادم، حساس NOx، أو تدهور catalyseur SCR.",
+    checks: "اقرأ جميع أعطال SCR وNOx، وافحص جودة وجرعة AdBlue وتسرب العادم وبيانات حساسات NOx قبل وبعد المعالجة حسب تجهيز السيارة.",
+    solutions: "عالج سبب الجرعة أو الحساس أو التسرب أولاً؛ لا تستبدل Catalyseur SCR قبل إكمال الاختبارات.",
+    applicability: "يخص بعض تطبيقات BlueHDi المزودة بـ SCR، وتختلف إجراءات التشخيص حسب الجيل وECU."
+  },
+  "P2202": {
+    name: "إشارة دائرة حساس أكاسيد النيتروجين NOx منخفضة",
+    french: "Circuit du capteur NOx - signal bas",
+    causes: "حساس NOx أو وحدة الحساس، أسلاك/موصل، تغذية أو كتلة، أو مشكلة في شبكة الاتصال.",
+    checks: "تحقق من الأعطال المصاحبة وبيانات NOx، وافحص التغذية والكتلة والموصل والضفيرة حسب مخطط السيارة.",
+    solutions: "أصلح الدائرة أو الموصل، واستبدل حساس NOx فقط بعد تأكيد العطل الكهربائي أو فشل الاختبار.",
+    applicability: "يظهر في بعض تجهيزات BlueHDi/SCR؛ قد يختلف وصف الرمز حسب وحدة التحكم."
+  },
+  "P0011": {
+    name: "توقيت عمود الكامات متقدم أكثر من المطلوب أو أداء النظام غير صحيح",
+    french: "Position arbre à cames A - avance excessive / performance",
+    causes: "زيت غير مناسب أو منخفض، électrovanne de déphasage متسخة/معطلة، ضغط زيت غير كافٍ، chaîne/courroie أو calage غير صحيح، أو حساس AAC.",
+    checks: "تحقق من مستوى ومواصفة الزيت، واقرأ زوايا AAC consigne/réelle، وافحص électrovanne déphaseur والتوقيت الميكانيكي حسب المحرك.",
+    solutions: "عالج الزيت أو دائرة التحكم أولاً، ثم تحقق من التوقيت الميكانيكي قبل استبدال déphaseur أو السلسلة.",
+    applicability: "قد يظهر في بعض محركات Essence من عائلة EP؛ لا تعتمد على هذا التفسير دون تحديد Code moteur."
+  },
+  "P0171": {
+    name: "خليط الهواء والوقود فقير جداً",
+    french: "Mélange trop pauvre - Bank 1",
+    causes: "Prise d'air، ضغط وقود منخفض، Injecteur متسخ، Débitmètre أو Sonde Lambda، أو تسرب في السحب.",
+    checks: "افحص تسرب الهواء، Fuel trims، ضغط الوقود، بيانات Lambda وDébitmètre، ثم اختبر الحاقنات.",
+    solutions: "أصلح التسرب أو خلل التغذية/القياس بعد تحديد السبب؛ لا تغيّر الحساسات بالتخمين.",
+    applicability: "رمز OBD عام يمكن أن يظهر في محركات Essence مثل TU وEP وغيرها."
+  }
+};
+
+const peugeotEngines = [
+  "1.4 HDi (DV4)",
+  "1.6 HDi (DV6)",
+  "2.0 HDi (DW10)",
+  "2.2 HDi (DW12)",
+  "1.5 BlueHDi (DV5)",
+  "2.0 BlueHDi (DW10)",
+  "1.1 Essence TU1",
+  "1.4 Essence TU3",
+  "1.6 Essence TU5",
+  "1.4 VTi / EP3",
+  "1.6 VTi / THP EP6"
+];
+
 const brandSelect = document.getElementById("brand");
 const modelSelect = document.getElementById("model");
+const engineSelect = document.getElementById("engine");
+
+function updateEngineOptions() {
+  engineSelect.innerHTML = '<option value="">-- اختر المحرك --</option>';
+  if (brandSelect.value === "Peugeot") {
+    peugeotEngines.forEach(function (engine) {
+      const option = document.createElement("option");
+      option.value = engine;
+      option.textContent = engine;
+      engineSelect.appendChild(option);
+    });
+    engineSelect.disabled = false;
+  } else {
+    engineSelect.innerHTML = '<option value="">-- المحرك غير مضاف لهذه العلامة حالياً --</option>';
+    engineSelect.disabled = true;
+  }
+}
+
 
 brandSelect.addEventListener("change", function () {
+  updateEngineOptions();
   const models = carModels[this.value] || [];
   modelSelect.innerHTML = '<option value="">-- اختر الطراز --</option>';
   models.forEach(function (model) {
@@ -375,6 +497,7 @@ function searchCode() {
   const brand = brandSelect.value;
   const model = modelSelect.value;
   const year = document.getElementById("year").value;
+  const engine = engineSelect.value;
   const result = document.getElementById("result");
 
   if (!brand || !model) {
@@ -388,7 +511,9 @@ function searchCode() {
     return;
   }
 
-  const fault = isRenaultCode ? renaultFaults[code] : faults[code];
+  const fault = isRenaultCode
+    ? renaultFaults[code]
+    : (brand === "Peugeot" && peugeotFaults[code] ? peugeotFaults[code] : faults[code]);
   if (fault) {
     result.innerHTML = "";
     const title = document.createElement("h3");
@@ -396,7 +521,8 @@ function searchCode() {
     result.appendChild(title);
 
     const vehicle = document.createElement("p");
-    vehicle.textContent = "السيارة: " + brand + " " + model + (year ? " (" + year + ")" : "");
+    vehicle.textContent = "السيارة: " + brand + " " + model +
+      (year ? " (" + year + ")" : "") + (engine ? " — المحرك: " + engine : "");
     result.appendChild(vehicle);
 
     [
