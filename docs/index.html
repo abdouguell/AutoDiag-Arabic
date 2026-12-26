@@ -1,346 +1,261 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="منصة AutoDiag Arabic للمساعدة في تشخيص أعطال السيارات بالعربية والفرنسية">
 <title>AutoDiag Arabic</title>
-
 <style>
+* { box-sizing: border-box; }
 body {
   font-family: Arial, sans-serif;
   background: #101820;
-  color: white;
+  color: #fff;
   margin: 0;
-  padding: 20px;
+  padding: 18px;
   text-align: center;
 }
-.container {
-  max-width: 650px;
-  margin: 35px auto;
+.container { max-width: 680px; margin: 25px auto; }
+h1 { color: #ff9d43; margin-bottom: 8px; }
+.subtitle { color: #c5d0d8; }
+.panel {
+  background: #1b2a36;
+  border: 1px solid #344957;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 18px;
+  text-align: right;
 }
-h1 { color: #ff9d43; }
-input {
-  width: 85%;
-  padding: 15px;
+label { display: block; margin: 14px 0 7px; font-weight: bold; }
+select, input {
+  width: 100%;
+  padding: 13px;
   border-radius: 8px;
-  border: none;
-  font-size: 17px;
-  direction: ltr;
-  text-align: center;
+  border: 1px solid #526675;
+  font-size: 16px;
+  background: #fff;
+  color: #17232c;
 }
+input#code { direction: ltr; text-align: center; text-transform: uppercase; }
 button {
-  padding: 13px 25px;
-  margin: 12px;
+  width: 100%;
+  padding: 14px;
+  margin-top: 16px;
   background: #ff9d43;
+  color: #17232c;
   border: none;
   border-radius: 8px;
   font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
 }
+button:active { transform: scale(.99); }
 #result {
   background: #243442;
-  padding: 20px;
+  padding: 18px;
   border-radius: 10px;
-  margin-top: 20px;
+  margin-top: 18px;
   text-align: right;
   line-height: 1.9;
+  overflow-wrap: anywhere;
 }
-.section {
-  border-bottom: 1px solid #526575;
-  padding: 8px 0;
-}
-.note {
-  color: #ffc27f;
-  font-size: 13px;
+#result h3 { color: #ffb36f; direction: ltr; text-align: left; }
+.info { color: #c5d0d8; font-size: 13px; line-height: 1.7; }
+.footer { color: #9eabb5; font-size: 12px; margin: 22px 0; }
+@media (max-width: 480px) {
+  body { padding: 12px; }
+  .container { margin-top: 12px; }
+  .panel { padding: 14px; }
 }
 </style>
 </head>
-
 <body>
 <div class="container">
+  <h1>AutoDiag Arabic 🚗</h1>
+  <p class="subtitle">منصة المساعدة في تشخيص أعطال السيارات</p>
 
-<h1>AutoDiag Arabic 🚗</h1>
-<p>منصة تشخيص أعطال السيارات</p>
-<p>أدخل رمز العطل OBD-II</p>
+  <div class="panel">
+    <h3>1. معلومات السيارة</h3>
+    <label for="brand">اختر الشركة المصنعة</label>
+    <select id="brand">
+      <option value="">-- اختر العلامة التجارية --</option>
+      <option value="Renault">Renault</option>
+      <option value="Peugeot">Peugeot</option>
+      <option value="Volkswagen">Volkswagen</option>
+      <option value="Audi">Audi</option>
+      <option value="BMW">BMW</option>
+      <option value="Range Rover">Range Rover / Land Rover</option>
+    </select>
 
-<input id="code" placeholder="مثال: P0301"
-onkeydown="if(event.key==='Enter') searchCode()">
+    <label for="model">اختر طراز السيارة</label>
+    <select id="model" disabled>
+      <option value="">-- اختر الشركة أولاً --</option>
+    </select>
 
-<br>
-<button onclick="searchCode()">تشخيص العطل</button>
+    <label for="year">سنة الصنع (اختياري)</label>
+    <input id="year" type="number" min="1980" max="2035" placeholder="مثال: 2014">
+  </div>
 
-<div id="result">
-مرحباً بك! أدخل رمز العطل للبحث.
-</div>
+  <div class="panel">
+    <h3>2. تشخيص رمز العطل</h3>
+    <label for="code">أدخل رمز العطل OBD-II</label>
+    <input id="code" placeholder="مثال: P0301" maxlength="5" autocomplete="off">
+    <button onclick="searchCode()">تشخيص العطل</button>
+    <div id="result" aria-live="polite">
+      اختر السيارة ثم أدخل رمز العطل لعرض المعلومات.
+    </div>
+  </div>
 
+  <p class="info">قاعدة البيانات الحالية أولية. رموز OBD-II العامة قد تظهر في عدة علامات، أما الرموز الخاصة بالشركة فتحتاج إلى بيانات المصنع ورقم المحرك ونظام ECU.</p>
+  <p class="footer">AutoDiag Arabic — مشروع مفتوح المصدر للتعلم وتطوير قاعدة بيانات تشخيص السيارات.</p>
 </div>
 
 <script>
-
-const faults = {
-
-"P0301": {
-name: "خلل احتراق الأسطوانة الأولى",
-french: "Ratés de combustion - Cylindre 1",
-meaning: "وحدة التحكم ECU اكتشفت خللاً في عملية الاحتراق داخل الأسطوانة رقم 1.",
-causes: [
-"شمعة الإشعال (Bougie) تالفة.",
-"ملف الإشعال (Bobine) معطوب.",
-"حاقن الوقود (Injecteur) مسدود أو معطوب.",
-"تسرب هواء في مجمع السحب.",
-"ضعف الضغط داخل الأسطوانة (Compression)."
-],
-symptoms: [
-"اهتزاز المحرك (Vibrations moteur).",
-"عدم استقرار سرعة الخمول (Ralenti instable).",
-"ضعف قوة المحرك.",
-"زيادة استهلاك الوقود."
-],
-checks: [
-"فحص شمعة الإشعال.",
-"فحص ملف الإشعال وتغذيته الكهربائية.",
-"فحص نبض الحاقن.",
-"قياس ضغط الأسطوانة."
-],
-solutions: [
-"استبدال شمعة الإشعال إذا كانت تالفة.",
-"إصلاح أو استبدال ملف الإشعال.",
-"تنظيف أو استبدال الحاقن عند ثبوت عطله.",
-"معالجة تسرب الهواء أو مشكلة الضغط."
-]
-},
-
-"P0171": {
-name: "خليط الوقود والهواء فقير جداً",
-french: "Mélange trop pauvre - Banc 1",
-meaning: "كمية الهواء أكبر من الوقود المطلوب، أو أن وحدة التحكم ECU اكتشفت نقصاً في الوقود بالنسبة للهواء.",
-causes: [
-"تسرب الهواء (Prise d'air).",
-"ضغط الوقود منخفض (Pression carburant).",
-"انسداد فلتر الوقود.",
-"خلل حساس تدفق الهواء (Débitmètre MAF).",
-"تسرب في أنبوب السحب."
-],
-symptoms: [
-"تذبذب سرعة الخمول.",
-"ضعف التسارع.",
-"صعوبة تشغيل المحرك.",
-"زيادة حرارة المحرك في بعض الحالات."
-],
-checks: [
-"فحص أنابيب السحب بحثاً عن تسرب الهواء.",
-"فحص ضغط الوقود.",
-"مراقبة بيانات حساس MAF.",
-"فحص تصحيحات الوقود (Fuel Trims)."
-],
-solutions: [
-"إصلاح تسرب الهواء.",
-"فحص واستبدال فلتر الوقود عند الحاجة.",
-"فحص ضغط الوقود والمضخة.",
-"تنظيف أو استبدال حساس MAF بعد التأكد من عطله."
-]
-},
-
-"P0420": {
-name: "انخفاض كفاءة المحفّز الحفاز",
-french: "Efficacité du système catalytique inférieure au seuil - Banc 1",
-meaning: "وحدة التحكم ECU اكتشفت أن كفاءة المحفّز الحفاز (Catalyseur) أقل من الحد المحدد.",
-causes: [
-"تلف المحفّز الحفاز (Catalyseur).",
-"خلل حساس الأكسجين الأمامي أو الخلفي (Sonde Lambda).",
-"تسرب غازات العادم.",
-"احتراق غير سليم للمحرك.",
-"استهلاك الزيت أو دخول الوقود غير المحترق إلى العادم."
-],
-symptoms: [
-"إضاءة مصباح فحص المحرك (Check Engine).",
-"زيادة الانبعاثات الملوثة.",
-"رائحة غير طبيعية من العادم.",
-"ضعف أداء المحرك في بعض الحالات."
-],
-checks: [
-"قراءة بيانات حساسي الأكسجين.",
-"فحص تسربات نظام العادم.",
-"فحص وجود رموز أعطال أخرى.",
-"مراقبة درجة حرارة المحفّز الحفاز وكفاءته وفق مواصفات السيارة."
-],
-solutions: [
-"إصلاح تسرب العادم.",
-"معالجة مشاكل الاحتراق إن وجدت.",
-"استبدال حساس الأكسجين إذا ثبت عطله.",
-"استبدال المحفّز الحفاز إذا تأكد تلفه."
-]
-},
-  
-"P0101": {
-name: "خلل في أداء حساس تدفق الهواء",
-french: "Débitmètre d'air - Plage / performance",
-meaning: "إشارة حساس MAF لا تتوافق مع كمية الهواء المتوقعة.",
-causes: ["اتساخ حساس MAF.", "تسرب هواء بعد الحساس.", "خلل الأسلاك أو الموصل.", "انسداد فلتر الهواء."],
-symptoms: ["ضعف التسارع.", "زيادة استهلاك الوقود.", "عدم استقرار Ralenti."],
-checks: ["فحص فلتر الهواء.", "فحص موصل MAF.", "مراقبة بيانات Débit d'air.", "فحص تسرب الهواء."],
-solutions: ["تنظيف الحساس بمنظف مخصص.", "إصلاح تسرب الهواء.", "إصلاح الأسلاك عند الحاجة.", "استبدال الحساس إذا ثبت عطله."]
-},
-
-"P0115": {
-name: "خلل دائرة حساس حرارة سائل التبريد",
-french: "Défaut circuit sonde température liquide de refroidissement",
-meaning: "وحدة ECU اكتشفت خللاً كهربائياً في دائرة حساس حرارة المحرك.",
-causes: ["تلف حساس ECT.", "قطع أو قصر في الأسلاك.", "ضعف التوصيل الكهربائي.", "خلل في التغذية أو ECU."],
-symptoms: ["قراءة حرارة غير صحيحة.", "صعوبة التشغيل.", "تشغيل المروحة بشكل غير طبيعي.", "زيادة استهلاك الوقود."],
-checks: ["فحص موصل الحساس.", "قياس مقاومة الحساس حسب الحرارة.", "فحص الأسلاك والتغذية.", "مقارنة قراءة الحرارة مع حرارة المحرك الفعلية."],
-solutions: ["إصلاح الأسلاك.", "تنظيف الموصل.", "استبدال الحساس عند ثبوت عطله."]
-},
-
-"P0120": {
-name: "خلل دائرة حساس موضع الخانق",
-french: "Défaut circuit capteur position papillon A",
-meaning: "إشارة حساس موضع صمام الخانق TPS غير طبيعية.",
-causes: ["تلف حساس TPS.", "خلل الأسلاك.", "ضعف التوصيل.", "خلل في جسم الخانق."],
-symptoms: ["ضعف التسارع.", "تذبذب Ralenti.", "استجابة غير طبيعية لدواسة الوقود."],
-checks: ["فحص الموصل.", "مراقبة بيانات TPS.", "فحص تغير الإشارة أثناء فتح الخانق.", "فحص الأسلاك."],
-solutions: ["إصلاح الأسلاك.", "تنظيف جسم الخانق عند الحاجة.", "استبدال الحساس إذا تأكد عطله."]
-},
-
-"P0130": {
-name: "خلل دائرة حساس الأكسجين الأول",
-french: "Défaut circuit sonde lambda Banc 1 Capteur 1",
-meaning: "خلل في دائرة حساس الأكسجين قبل المحفز الحفاز.",
-causes: ["تلف Sonde Lambda.", "قطع أو قصر في الأسلاك.", "تسرب العادم.", "خلل في دائرة التسخين أو الإشارة."],
-symptoms: ["زيادة استهلاك الوقود.", "إضاءة Check Engine.", "ضعف أداء المحرك."],
-checks: ["فحص الأسلاك والموصل.", "مراقبة بيانات Sonde Lambda.", "فحص تسرب العادم.", "فحص دائرة التسخين."],
-solutions: ["إصلاح الأسلاك.", "معالجة تسرب العادم.", "استبدال الحساس بعد التأكد من عطله."]
-},
-
-"P0201": {
-name: "خلل دائرة حاقن الأسطوانة الأولى",
-french: "Défaut circuit injecteur cylindre 1",
-meaning: "وحدة ECU اكتشفت خللاً كهربائياً في دائرة الحاقن رقم 1.",
-causes: ["تلف Injecteur.", "قطع في الأسلاك.", "قصر كهربائي.", "خلل في موصل الحاقن أو ECU."],
-symptoms: ["اهتزاز المحرك.", "ضعف القوة.", "صعوبة التشغيل.", "تقطيع المحرك."],
-checks: ["فحص موصل الحاقن.", "فحص استمرارية الأسلاك.", "فحص نبض الحاقن.", "قياس مقاومة الحاقن حسب المواصفات."],
-solutions: ["إصلاح الأسلاك.", "إصلاح الموصل.", "استبدال الحاقن إذا ثبت عطله."]
-},
-
-"P0300": {
-name: "خلل احتراق عشوائي أو متعدد الأسطوانات",
-french: "Ratés d'allumage aléatoires ou multiples",
-meaning: "اكتشفت ECU اختلالات احتراق في أسطوانة واحدة أو عدة أسطوانات دون تحديد أسطوانة واحدة فقط.",
-causes: ["شمعات الإشعال.", "ملفات الإشعال.", "الحاقنات.", "تسرب الهواء.", "ضعف الضغط."],
-symptoms: ["اهتزاز المحرك.", "تقطيع أثناء التسارع.", "ضعف الأداء.", "وميض Check Engine في الحالات الشديدة."],
-checks: ["قراءة بيانات Misfire Counters.", "فحص البواجي والملفات.", "فحص الحاقنات.", "قياس الضغط.", "فحص تسرب الهواء."],
-solutions: ["إصلاح سبب الاختلال بعد تحديده.", "استبدال القطع التالفة فقط.", "معالجة مشكلة الوقود أو الضغط."]
-},
-
-"P0401": {
-name: "تدفق نظام إعادة تدوير غاز العادم غير كافٍ",
-french: "Débit insuffisant du système EGR",
-meaning: "تدفق غاز العادم المعاد تدويره أقل من القيمة المطلوبة.",
-causes: ["انسداد صمام EGR.", "انسداد قنوات EGR.", "خلل حساس الضغط.", "خلل صمام التحكم."],
-symptoms: ["إضاءة Check Engine.", "ضعف الأداء.", "تذبذب المحرك.", "زيادة الانبعاثات."],
-checks: ["فحص صمام EGR.", "فحص القنوات.", "مراقبة بيانات EGR.", "فحص الحساسات والأسلاك."],
-solutions: ["تنظيف القنوات عند الحاجة.", "إصلاح دائرة التحكم.", "استبدال الصمام إذا ثبت عطله."]
-},
-
-"P0442": {
-name: "تسرب صغير في نظام أبخرة الوقود",
-french: "Petite fuite du système EVAP",
-meaning: "اكتشف النظام تسرباً صغيراً في دائرة أبخرة الوقود.",
-causes: ["غطاء خزان الوقود غير محكم.", "تلف الأنابيب.", "خلل صمام Purge.", "تسرب في نظام EVAP."],
-symptoms: ["إضاءة Check Engine.", "رائحة وقود أحياناً.", "زيادة انبعاثات الأبخرة."],
-checks: ["فحص غطاء الخزان.", "فحص الأنابيب.", "اختبار Smoke Test.", "فحص صمامات EVAP."],
-solutions: ["إحكام غطاء الخزان.", "إصلاح الأنابيب.", "استبدال الصمام إذا ثبت عطله."]
-},
-
-"P0500": {
-name: "خلل حساس سرعة السيارة",
-french: "Défaut capteur vitesse véhicule",
-meaning: "إشارة سرعة السيارة غير موجودة أو غير صحيحة بالنسبة لوحدة التحكم.",
-causes: ["تلف حساس السرعة.", "قطع في الأسلاك.", "خلل موصل الحساس.", "خلل في مصدر إشارة السرعة."],
-symptoms: ["عداد السرعة لا يعمل.", "خلل في ناقل الحركة أحياناً.", "مشاكل في أنظمة ABS أو ESP حسب السيارة."],
-checks: ["مراقبة بيانات سرعة السيارة.", "فحص الحساس والموصل.", "فحص الأسلاك.", "مقارنة إشارات السرعة بين الوحدات."],
-solutions: ["إصلاح الأسلاك.", "إصلاح الموصل.", "استبدال الحساس بعد التأكد من عطله."]
-},
-
-"P0700": {
-name: "خلل في نظام التحكم بناقل الحركة",
-french: "Défaut du système de commande de transmission",
-meaning: "وحدة التحكم بناقل الحركة TCM طلبت إضاءة لمبة الأعطال. الرمز لا يحدد العطل الداخلي بمفرده.",
-causes: ["خلل داخل ناقل الحركة.", "خلل كهربائي.", "خلل حساس أو صمام كهربائي.", "انخفاض مستوى أو ضغط زيت الناقل."],
-symptoms: ["تبديل غير طبيعي للسرعات.", "دخول وضع الحماية.", "إضاءة Check Engine.", "ضعف استجابة ناقل الحركة."],
-checks: ["قراءة رموز TCM بجهاز التشخيص.", "فحص الأسلاك والموصلات.", "فحص زيت الناقل حسب تعليمات المصنع.", "مراقبة بيانات الحساسات."],
-solutions: ["تشخيص الرمز المصاحب داخل TCM.", "إصلاح الدائرة الكهربائية.", "معالجة سبب الخلل بعد تحديده."]
-}
-
-
+const carModels = {
+  "Renault": ["Clio", "Symbol", "Megane", "Kangoo", "Scenic", "Laguna", "Fluence", "Duster"],
+  "Peugeot": ["206", "207", "208", "301", "307", "308", "407", "Partner", "Bipper", "Expert"],
+  "Volkswagen": ["Polo", "Golf", "Passat", "Jetta", "Caddy", "Touran", "Tiguan", "Transporter"],
+  "Audi": ["A1", "A3", "A4", "A5", "A6", "A8", "Q3", "Q5", "Q7"],
+  "BMW": ["Série 1", "Série 2", "Série 3", "Série 4", "Série 5", "Série 7", "X1", "X3", "X5"],
+  "Range Rover": ["Range Rover", "Range Rover Sport", "Range Rover Evoque", "Range Rover Velar", "Discovery", "Discovery Sport", "Defender"]
 };
 
+const faults = {
+  "P0300": {
+    name: "تقطّع أو اختلال عشوائي في الاحتراق",
+    french: "Ratés d'allumage aléatoires / multiples",
+    causes: "شمعات الإشعال (Bougies), ملفات الإشعال (Bobines), ضغط الوقود (Pression carburant), تسرب هواء أو ضعف الضغط داخل الأسطوانات.",
+    checks: "افحص عدادات التقطّع (Compteurs de ratés), شمعات الإشعال، الملفات، الحاقنات (Injecteurs) ثم الضغط (Compression)."
+  },
+  "P0301": {
+    name: "خلل احتراق الأسطوانة الأولى",
+    french: "Raté d'allumage cylindre 1",
+    causes: "شمعة الإشعال (Bougie), ملف الإشعال (Bobine), الحاقن (Injecteur) أو ضعف الضغط (Compression).",
+    checks: "افحص الشرارة، بدّل مكان الملف والشمعة عند الحاجة، تحقق من نبض الحاقن ثم قِس الضغط."
+  },
+  "P0302": {
+    name: "خلل احتراق الأسطوانة الثانية",
+    french: "Raté d'allumage cylindre 2",
+    causes: "شمعة الإشعال، ملف الإشعال، الحاقن أو ضعف الضغط.",
+    checks: "افحص الشرارة والملف والشمعة والحاقن، ثم قِس الضغط."
+  },
+  "P0303": {
+    name: "خلل احتراق الأسطوانة الثالثة",
+    french: "Raté d'allumage cylindre 3",
+    causes: "شمعة الإشعال، ملف الإشعال، الحاقن أو ضعف الضغط.",
+    checks: "افحص الشرارة والملف والشمعة والحاقن، ثم قِس الضغط."
+  },
+  "P0304": {
+    name: "خلل احتراق الأسطوانة الرابعة",
+    french: "Raté d'allumage cylindre 4",
+    causes: "شمعة الإشعال، ملف الإشعال، الحاقن أو ضعف الضغط.",
+    checks: "افحص الشرارة والملف والشمعة والحاقن، ثم قِس الضغط."
+  },
+  "P0171": {
+    name: "خليط الوقود والهواء فقير جداً",
+    french: "Mélange trop pauvre (Bank 1)",
+    causes: "تسرب هواء (Prise d'air), ضغط وقود منخفض، حساس تدفق الهواء (Débitmètre) أو تسرب في نظام السحب.",
+    checks: "افحص خراطيم السحب، ضغط الوقود، قراءات Débitmètre وتصحيحات الوقود (Fuel trims)."
+  },
+  "P0420": {
+    name: "كفاءة المحول الحفاز أقل من الحد المطلوب",
+    french: "Efficacité du catalyseur en dessous du seuil (Bank 1)",
+    causes: "تلف المحول الحفاز (Catalyseur), تسرب العادم، خلل حساس الأكسجين (Sonde Lambda) أو وجود اختلال احتراق.",
+    checks: "افحص التسربات وأكواد الاحتراق، ثم قارن إشارات حساسي الأكسجين قبل وبعد المحول."
+  },
+  "P0101": {
+    name: "إشارة حساس تدفق الهواء خارج النطاق المتوقع",
+    french: "Débitmètre d'air - plage / performance",
+    causes: "اتساخ أو تلف Débitmètre, تسرب هواء، فلتر هواء مسدود أو مشكلة في الأسلاك والموصلات.",
+    checks: "افحص فلتر الهواء والموصلات والتغذية الكهربائية، ثم راقب بيانات الحساس الحية."
+  },
+  "P0115": {
+    name: "خلل في دائرة حساس حرارة سائل التبريد",
+    french: "Circuit du capteur de température du liquide de refroidissement",
+    causes: "حساس حرارة المحرك (Sonde température), قطع أو تماس في الأسلاك أو خلل في الموصل.",
+    checks: "افحص الفيشة والأسلاك وقيمة المقاومة حسب درجة الحرارة ومخطط السيارة."
+  },
+  "P0335": {
+    name: "خلل في دائرة حساس موضع عمود المرفق",
+    french: "Circuit du capteur de position vilebrequin (PMH)",
+    causes: "حساس PMH, الأسلاك أو الموصل، فجوة الحساس أو مشكلة في عجلة الإشارة.",
+    checks: "افحص التغذية ونوع الإشارة والأسلاك، وراقب إشارة PMH بجهاز القياس المناسب."
+  },
+  "P0340": {
+    name: "خلل في دائرة حساس عمود الكامات",
+    french: "Circuit du capteur de position arbre à cames",
+    causes: "حساس AAC, الأسلاك والموصل أو مشكلة في التزامن الميكانيكي.",
+    checks: "افحص الموصل والأسلاك والإشارة، وتحقق من التزامن بين PMH وAAC."
+  }
+};
+
+const brandSelect = document.getElementById("brand");
+const modelSelect = document.getElementById("model");
+
+brandSelect.addEventListener("change", function () {
+  const models = carModels[this.value] || [];
+  modelSelect.innerHTML = '<option value="">-- اختر الطراز --</option>';
+  models.forEach(function (model) {
+    const option = document.createElement("option");
+    option.value = model;
+    option.textContent = model;
+    modelSelect.appendChild(option);
+  });
+  modelSelect.disabled = models.length === 0;
+});
+
 function searchCode() {
+  const code = document.getElementById("code").value.trim().toUpperCase();
+  const brand = brandSelect.value;
+  const model = modelSelect.value;
+  const year = document.getElementById("year").value;
+  const result = document.getElementById("result");
 
-const code = document.getElementById("code")
-.value.trim().toUpperCase();
+  if (!brand || !model) {
+    result.textContent = "يرجى اختيار الشركة المصنعة وطراز السيارة أولاً.";
+    return;
+  }
+  if (!/^P[0-3][0-9A-F]{3}$/.test(code)) {
+    result.textContent = "يرجى إدخال رمز OBD-II صحيح، مثل P0301.";
+    return;
+  }
 
-const result = document.getElementById("result");
+  const fault = faults[code];
+  if (fault) {
+    result.innerHTML = "";
+    const title = document.createElement("h3");
+    title.textContent = code;
+    result.appendChild(title);
 
-if (!code) {
-result.textContent = "يرجى إدخال رمز العطل أولاً.";
-return;
+    const vehicle = document.createElement("p");
+    vehicle.textContent = "السيارة: " + brand + " " + model + (year ? " (" + year + ")" : "");
+    result.appendChild(vehicle);
+
+    [
+      ["العربية", fault.name],
+      ["Français", fault.french],
+      ["الأسباب المحتملة", fault.causes],
+      ["خطوات الفحص الأولية", fault.checks]
+    ].forEach(function (item) {
+      const p = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = item[0] + ": ";
+      p.appendChild(strong);
+      p.appendChild(document.createTextNode(item[1]));
+      result.appendChild(p);
+    });
+    const note = document.createElement("p");
+    note.className = "info";
+    note.textContent = "ملاحظة: هذا شرح عام للرمز وليس حكماً نهائياً على القطعة المعطلة. يجب تأكيد التشخيص حسب المحرك وبيانات السيارة.";
+    result.appendChild(note);
+  } else {
+    result.textContent = "لم نعثر على الرمز " + code + " في قاعدة البيانات الحالية. سنضيف المزيد من الرموز في التحديثات القادمة.";
+  }
 }
 
-const fault = faults[code];
-
-if (!fault) {
-result.textContent =
-"لم نعثر على هذا الرمز في قاعدة البيانات الحالية: " + code;
-return;
-}
-
-function makeList(items) {
-return "<ul>" + items.map(item =>
-"<li>" + item + "</li>"
-).join("") + "</ul>";
-}
-
-result.innerHTML = `
-<h2>${code}</h2>
-
-<div class="section">
-<h3>🔧 معنى العطل</h3>
-<p>${fault.name}</p>
-<p><b>Français:</b> ${fault.french}</p>
-<p>${fault.meaning}</p>
-</div>
-
-<div class="section">
-<h3>⚠️ الأسباب المحتملة</h3>
-${makeList(fault.causes)}
-</div>
-
-<div class="section">
-<h3>🚗 الأعراض</h3>
-${makeList(fault.symptoms)}
-</div>
-
-<div class="section">
-<h3>🔍 خطوات الفحص</h3>
-${makeList(fault.checks)}
-</div>
-
-<div class="section">
-<h3>🛠️ الحلول المقترحة</h3>
-${makeList(fault.solutions)}
-</div>
-
-<p class="note">
-ملاحظة: هذه احتمالات تشخيصية عامة.
-يجب إجراء الفحوصات قبل استبدال أي قطعة.
-تختلف إجراءات التشخيص حسب نوع السيارة والمحرك.
-</p>
-`;
-
-}
-
+document.getElementById("code").addEventListener("keydown", function (event) {
+  if (event.key === "Enter") searchCode();
+});
 </script>
 </body>
 </html>
