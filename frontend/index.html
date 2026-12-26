@@ -96,6 +96,7 @@ button:active { transform: scale(.99); }
     <select id="engine" disabled>
       <option value="">-- اختر المحرك بعد اختيار Peugeot --</option>
     </select>
+    <div id="engineInfo" class="info" style="margin-top:12px; padding:12px; background:#243442; border-radius:8px;">اختر 1.6 HDi (DV6) لعرض بطاقة المحرك التقنية.</div>
 
     <label for="year">سنة الصنع (اختياري)</label>
     <input id="year" type="number" min="1980" max="2035" placeholder="مثال: 2014">
@@ -446,7 +447,7 @@ const peugeotFaults = {
 
 const peugeotEngines = [
   "1.4 HDi (DV4)",
-  "1.6 HDi (DV6)",\n  "1.6 HDi (DV6) — نسخة/كود غير محدد",
+  "1.6 HDi (DV6)"
   "2.0 HDi (DW10)",
   "2.2 HDi (DW12)",
   "1.5 BlueHDi (DV5)",
@@ -489,7 +490,7 @@ function showEngineInfo() {
     box.appendChild(p);
   });
 }
-\nconst brandSelect = document.getElementById("brand");
+const brandSelect = document.getElementById("brand");
 const modelSelect = document.getElementById("model");
 const engineSelect = document.getElementById("engine");
 
@@ -509,6 +510,8 @@ function updateEngineOptions() {
   }
 }
 
+
+engineSelect.addEventListener("change", showEngineInfo);
 
 brandSelect.addEventListener("change", function () {
   updateEngineOptions();
