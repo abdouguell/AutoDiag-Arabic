@@ -98,8 +98,8 @@ button:active { transform: scale(.99); }
 
   <div class="panel">
     <h3>2. تشخيص رمز العطل</h3>
-    <label for="code">أدخل رمز العطل OBD-II</label>
-    <input id="code" placeholder="مثال: P0301" maxlength="5" autocomplete="off">
+    <label for="code">أدخل رمز العطل (OBD-II أو رمز Renault DF)</label>
+    <input id="code" placeholder="مثال: P0301 أو DF025" maxlength="5" autocomplete="off">
     <button onclick="searchCode()">تشخيص العطل</button>
     <div id="result" aria-live="polite">
       اختر السيارة ثم أدخل رمز العطل لعرض المعلومات.
@@ -186,7 +186,7 @@ const faults = {
     french: "Circuit du capteur de position arbre à cames",
     causes: "حساس AAC, الأسلاك والموصل أو مشكلة في التزامن الميكانيكي.",
     checks: "افحص الموصل والأسلاك والإشارة، وتحقق من التزامن بين PMH وAAC."
-  }
+  },
 
   "P0120": {
     name: "خلل في دائرة حساس موضع صمام الخانق",
@@ -260,6 +260,18 @@ const faults = {
   },
 };
 
+
+const renaultFaults = {
+  "DF025": {
+    name: "خلل في خط تشخيص وحدة التسخين المسبق (في أنظمة ديزل محددة)",
+    french: "Liaison diagnostic du boîtier de pré-postchauffage",
+    causes: "قد يكون السبب في وحدة التسخين (Boîtier de préchauffage)، شمعات التسخين (Bougies de préchauffage)، الفيوز الرئيسي، الموصلات أو الأسلاك بين الوحدة وECU.",
+    checks: "تحقق أولاً من وحدة التحكم ونوع المحرك ونسخة Vdiag. افحص فيشة وحدة التسخين وفيش الشمعات، الفيوز والتغذية +12V، ثم استمرارية الأسلاك ومقاومة كل شمعة وفق مواصفات المحرك.",
+    solutions: "أصلح التغذية أو الفيوز أو الأسلاك والموصلات، واستبدل شمعة أو وحدة التسخين فقط بعد إثبات عطلها. أعد قراءة الأعطال بعد الإصلاح.",
+    applicability: "يظهر هذا التفسير في بعض وحدات حقن Renault/Dacia diesel مثل EDC16؛ قد يحمل DF025 معنى مختلفاً في وحدة إلكترونية أخرى أو طراز/نسخة تشخيص مختلفة."
+  }
+};
+
 const brandSelect = document.getElementById("brand");
 const modelSelect = document.getElementById("model");
 
@@ -286,12 +298,14 @@ function searchCode() {
     result.textContent = "يرجى اختيار الشركة المصنعة وطراز السيارة أولاً.";
     return;
   }
-  if (!/^P[0-3][0-9A-F]{3}$/.test(code)) {
-    result.textContent = "يرجى إدخال رمز OBD-II صحيح، مثل P0301.";
+  const isGenericCode = /^P[0-3][0-9A-F]{3}$/.test(code);
+  const isRenaultCode = brand === "Renault" && /^DF[0-9]{3}$/.test(code);
+  if (!isGenericCode && !isRenaultCode) {
+    result.textContent = "أدخل رمز OBD-II مثل P0301، أو رمز Renault من نوع DF مثل DF025 (لـ Renault فقط).";
     return;
   }
 
-  const fault = faults[code];
+  const fault = isRenaultCode ? renaultFaults[code] : faults[code];
   if (fault) {
     result.innerHTML = "";
     const title = document.createElement("h3");
@@ -307,7 +321,8 @@ function searchCode() {
       ["Français", fault.french],
       ["الأسباب المحتملة", fault.causes],
       ["خطوات الفحص الأولية", fault.checks],
-      ["الحلول المقترحة", fault.solutions || "تُحدد بعد إتمام الفحوصات وتأكيد سبب العطل."]
+      ["الحلول المقترحة", fault.solutions || "تُحدد بعد إتمام الفحوصات وتأكيد سبب العطل."],
+      ...(fault.applicability ? [["نطاق التطبيق", fault.applicability]] : [])
     ].forEach(function (item) {
       const p = document.createElement("p");
       const strong = document.createElement("strong");
@@ -318,7 +333,7 @@ function searchCode() {
     });
     const note = document.createElement("p");
     note.className = "info";
-    note.textContent = "ملاحظة: هذا شرح عام للرمز وليس حكماً نهائياً على القطعة المعطلة. يجب تأكيد التشخيص حسب المحرك وبيانات السيارة.";
+    note.textContent = isRenaultCode ? "تنبيه: رموز DF خاصة بالشركة وقد يتغير معناها حسب وحدة التحكم (Calculateur)، المحرك ونسخة Vdiag. طابق وصف جهاز CLIP مع السيارة قبل تطبيق خطوات الفحص." : "ملاحظة: هذا شرح عام للرمز وليس حكماً نهائياً على القطعة المعطلة. يجب تأكيد التشخيص حسب المحرك وبيانات السيارة.";
     result.appendChild(note);
   } else {
     result.textContent = "لم نعثر على الرمز " + code + " في قاعدة البيانات الحالية. سنضيف المزيد من الرموز في التحديثات القادمة.";
